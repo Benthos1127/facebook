@@ -1,0 +1,4 @@
+node_modules/
+keystroke_database.db
+.env
+.DS_Store
